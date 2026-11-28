@@ -2,6 +2,8 @@ name: Build
 on:
   pull_request:
   push:
+    branches-ignore: [neoforge-26.3]
+    tags: ['**']
     # in some ways I would prefer paths-ignore to be more
     # resilient against changes but this list is half the length
     paths:

@@ -1,0 +1,17 @@
+{
+  "upstream": "https://github.com/arconyx/hexchanting.git",
+  "pinned_revision": "d65c1ee12f75b08def14138bc9dfecf0afef189a",
+  "original_notice_files": {
+    "LICENSE": "1fc83ae3d3f1a7390ba5761eea15cbd807bd93fc49845a36e1ed5a71d75d67a2"
+  },
+  "target": {
+    "minecraft": "26.3",
+    "neoforge": "26.3.0.98",
+    "java": 25
+  },
+  "reference_rc3_jar": "hexchanting-1.3.0-beta1+26.3.1.dev.sha256-6add71f7cc10.jar",
+  "reference_rc3_sha256": "6add71f7cc108c868df0f8194569558dcbca583a8d19f76d8e4f0a644a3905c2",
+  "upstream_author_attribution": "ArcOnyx (2025)",
+  "locked_input_manifest": "dependency-lock.json",
+  "additional_packaged_notices": []
+}

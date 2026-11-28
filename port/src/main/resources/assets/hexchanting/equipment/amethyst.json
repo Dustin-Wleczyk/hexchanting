@@ -1,0 +1,22 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "hexchanting:amethyst"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "hexchanting:amethyst"
+      }
+    ]
+  },
+  "trim_overrides": [
+    {
+      "when": {
+        "material": "minecraft:amethyst"
+      },
+      "palette": "hexchanting:trim/amethyst_darker"
+    }
+  ]
+}

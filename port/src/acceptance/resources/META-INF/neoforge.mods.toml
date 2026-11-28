@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="hexchanting_acceptance"
+version="1"
+displayName="Disposable Hexchanting Acceptance Fixture"
+[[dependencies.hexchanting_acceptance]]
+modId="hexchanting"
+type="required"
+versionRange="[1.3.0-beta1,)"
+ordering="AFTER"
+side="BOTH"

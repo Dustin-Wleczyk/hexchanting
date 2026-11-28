@@ -1,0 +1,3 @@
+package gay.thehivemind.hexchanting.items.armour
+import net.minecraft.world.item.equipment.*
+object AmethystArmourMaterial { @JvmField val MATERIAL=ArmorMaterial(25,mapOf(ArmorType.HELMET to 3,ArmorType.CHESTPLATE to 8,ArmorType.LEGGINGS to 6,ArmorType.BOOTS to 3),20,net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_DIAMOND,2f,0f,net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,net.minecraft.resources.Identifier.fromNamespaceAndPath("hexchanting","amethyst_repair")),net.minecraft.resources.ResourceKey.create(EquipmentAssets.ROOT_ID,net.minecraft.resources.Identifier.fromNamespaceAndPath("hexchanting","amethyst"))) }

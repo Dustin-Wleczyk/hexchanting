@@ -5,21 +5,21 @@ import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.eval.MishapEnvironment
 import at.petrak.hexcasting.api.casting.eval.env.PlayerBasedMishapEnv
 import at.petrak.hexcasting.api.pigment.FrozenPigment
-import at.petrak.hexcasting.xplat.IXplatAbstractions
+import at.petrak.hexcasting.api.HexAPI
 import gay.thehivemind.hexchanting.entities.HexArrowEntity
-import net.minecraft.entity.LivingEntity
-import net.minecraft.item.ItemStack
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.text.Text
-import net.minecraft.util.Hand
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.GameMode
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.network.chat.Component
+import net.minecraft.world.InteractionHand
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.level.GameType
 import java.util.function.Predicate
 import kotlin.math.max
 
-class ArrowCastEnv(world: ServerWorld?, private val arrow: HexArrowEntity) : CastingEnvironment(world) {
+class ArrowCastEnv(world: ServerLevel?, private val arrow: HexArrowEntity) : CastingEnvironment(world) {
     private val AMBIT_RADIUS = 4.0
     private val shooter = arrow.owner
     private val pigment = arrow.pigment
@@ -37,19 +37,19 @@ class ArrowCastEnv(world: ServerWorld?, private val arrow: HexArrowEntity) : Cas
         "Deprecated in Hex Casting",
         ReplaceWith("getCastingEntity()")
     )
-    override fun getCaster(): ServerPlayerEntity? {
-        return shooter as? ServerPlayerEntity
+    fun getCaster(): ServerPlayer? {
+        return shooter as? ServerPlayer
     }
 
     override fun getMishapEnvironment(): MishapEnvironment {
-        if (shooter is ServerPlayerEntity) {
+        if (shooter is ServerPlayer) {
             return PlayerBasedMishapEnv(shooter)
         }
         return DummyMishapEnvironment(world)
     }
 
-    override fun mishapSprayPos(): Vec3d {
-        return shooter?.pos ?: arrow.pos
+    override fun mishapSprayPos(): Vec3 {
+        return shooter?.position() ?: arrow.position()
     }
 
     /**
@@ -71,29 +71,29 @@ class ArrowCastEnv(world: ServerWorld?, private val arrow: HexArrowEntity) : Cas
      * Get if the vec is close enough, to the arrow ...
      * Doesn't take into account being out of the *world*.
      */
-    override fun isVecInRangeEnvironment(vec: Vec3d): Boolean {
-        return vec.squaredDistanceTo(arrow.pos) <= AMBIT_RADIUS * AMBIT_RADIUS + 0.00000000001
+    override fun isVecInRangeEnvironment(vec: Vec3): Boolean {
+        return vec.distanceToSqr(arrow.position()) <= AMBIT_RADIUS * AMBIT_RADIUS + 0.00000000001
     }
 
     /**
      * Return whether the shooter can edit blocks at the given permission (i.e. not adventure mode, etc.)
      */
-    override fun hasEditPermissionsAtEnvironment(pos: BlockPos?): Boolean {
-        if (shooter is ServerPlayerEntity) {
-            return shooter.interactionManager.gameMode != GameMode.ADVENTURE && world.canPlayerModifyAt(shooter, pos)
+    override fun hasEditPermissionsAtEnvironment(pos: BlockPos): Boolean {
+        if (shooter is ServerPlayer) {
+            return shooter.gameMode.gameModeForPlayer != GameType.ADVENTURE && world.mayInteract(shooter, pos)
         }
         return false // just to be safe
     }
 
-    override fun getCastingHand(): Hand {
-        return Hand.MAIN_HAND
+    override fun getCastingHand(): InteractionHand {
+        return InteractionHand.MAIN_HAND
     }
 
     /**
      * Get all the item stacks this env can use.
      */
     override fun getUsableStacks(mode: StackDiscoveryMode?): MutableList<ItemStack> {
-        if (shooter is ServerPlayerEntity) {
+        if (shooter is ServerPlayer) {
             return getUsableStacksForPlayer(mode, null, shooter)
         }
         return mutableListOf()
@@ -103,7 +103,7 @@ class ArrowCastEnv(world: ServerWorld?, private val arrow: HexArrowEntity) : Cas
      * Get the primary/secondary item stacks this env can use (i.e. main hand and offhand for the player).
      */
     override fun getPrimaryStacks(): MutableList<HeldItemInfo> {
-        if (shooter is ServerPlayerEntity) {
+        if (shooter is ServerPlayer) {
             return getPrimaryStacksForPlayer(castingHand, shooter)
         }
         return mutableListOf()
@@ -114,8 +114,8 @@ class ArrowCastEnv(world: ServerWorld?, private val arrow: HexArrowEntity) : Cas
      *
      * @return whether it was successful.
      */
-    override fun replaceItem(stackOk: Predicate<ItemStack>?, replaceWith: ItemStack?, hand: Hand?): Boolean {
-        if (shooter is ServerPlayerEntity) {
+    override fun replaceItem(stackOk: Predicate<ItemStack>?, replaceWith: ItemStack?, hand: InteractionHand?): Boolean {
+        if (shooter is ServerPlayer) {
             return replaceItemForPlayer(stackOk, replaceWith, hand, shooter)
         }
         return false
@@ -124,8 +124,8 @@ class ArrowCastEnv(world: ServerWorld?, private val arrow: HexArrowEntity) : Cas
     override fun getPigment(): FrozenPigment {
         if (pigment != null) {
             return pigment
-        } else if (shooter is ServerPlayerEntity) {
-            return IXplatAbstractions.INSTANCE.getPigment(shooter)
+        } else if (shooter is ServerPlayer) {
+            return HexAPI.instance().getPigment(shooter)
         }
         return FrozenPigment.DEFAULT.get()
     }
@@ -138,9 +138,9 @@ class ArrowCastEnv(world: ServerWorld?, private val arrow: HexArrowEntity) : Cas
         particles.sprayParticles(this.world, pigment)
     }
 
-    override fun printMessage(message: Text?) {
-        if (shooter is ServerPlayerEntity) {
-            shooter.sendMessage(message)
+    override fun printMessage(message: Component?) {
+        if (shooter is ServerPlayer) {
+            message?.let { shooter.sendSystemMessage(it) }
         }
     }
 }

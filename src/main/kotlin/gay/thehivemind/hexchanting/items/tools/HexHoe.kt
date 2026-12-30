@@ -1,41 +1,10 @@
 package gay.thehivemind.hexchanting.items.tools
-
-import net.minecraft.block.BlockState
-import net.minecraft.client.item.TooltipContext
-import net.minecraft.entity.LivingEntity
-import net.minecraft.item.HoeItem
-import net.minecraft.item.ItemStack
-import net.minecraft.item.ToolMaterial
-import net.minecraft.text.Text
-import net.minecraft.util.math.BlockPos
-import net.minecraft.world.World
-
-class HexHoe(toolMaterial: ToolMaterial, attackDamage: Int, attackSpeed: Float, settings: Settings?) : HoeItem(
-    toolMaterial, attackDamage, attackSpeed,
-    settings,
-), HexTool {
-    override fun postMine(
-        stack: ItemStack?,
-        world: World?,
-        state: BlockState?,
-        pos: BlockPos?,
-        miner: LivingEntity?
-    ): Boolean {
-        castPostMine(stack, world, state, pos, miner)
-        return super.postMine(stack, world, state, pos, miner)
-    }
-
-    override fun canRepair(stack: ItemStack?, ingredient: ItemStack?): Boolean {
-        return false
-    }
-
-    override fun appendTooltip(
-        stack: ItemStack?,
-        world: World?,
-        tooltip: MutableList<Text>?,
-        context: TooltipContext?
-    ) {
-        super.appendTooltip(stack, world, tooltip, context)
-        appendHexFlagToTooltip(stack, world, tooltip, context)
-    }
+import net.minecraft.world.item.*
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.core.BlockPos
+class HexHoe(material:ToolMaterial,attackDamage:Int,attackSpeed:Float,settings:Item.Properties):Item(settings.hoe(material,attackDamage.toFloat(),attackSpeed).repairable(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,net.minecraft.resources.Identifier.fromNamespaceAndPath("hexchanting","unrepairable")))),HexTool {
+ override fun mineBlock(stack:ItemStack,world:Level,state:BlockState,pos:BlockPos,miner:LivingEntity):Boolean {castPostMine(stack,world,state,pos,miner);return super.mineBlock(stack,world,state,pos,miner)}
+ override fun appendHoverText(stack:ItemStack,context:Item.TooltipContext,display:net.minecraft.world.item.component.TooltipDisplay,builder:java.util.function.Consumer<net.minecraft.network.chat.Component>,flag:TooltipFlag){super.appendHoverText(stack,context,display,builder,flag);appendHexFlagToTooltip(stack,context,builder)}
 }

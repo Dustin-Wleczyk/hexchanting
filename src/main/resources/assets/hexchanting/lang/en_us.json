@@ -24,5 +24,8 @@
   "hexchanting.page.imbuing.armour.chestplate": "Chestplates cast when I take damage. Two nullable entities and the amount of damage are pushed to the stack. The first entity is the direct source of the damage, such as an arrow, and the second is the indirect source, such as whoever fired the arrow.",
   "hexchanting.page.imbuing.armour.leggings": "Leggings cast in the unfortunate event of my death. The source of my demise is pushed to the stack, in the same form as the chestplate. Because I am no longer alive to serve as a conduit this will always use the legging's internal _media.",
   "hexchanting.page.imbuing.armour.boots": "Boots cast whenever I fall about 1.5 blocks, pushing the precise distance to the stack. This trigger is sensitive and can be fooled into resetting by going up.",
-  "hexchanting.page.imbue_equipment.summary.0": "Imbues the supplied hexes into the $(l:items/amethyst)$(item)Amethyst$() equipment in my other hand, so that they will be cast whenever the item is used. Costs 9 $(l:items/amethyst)$(item)Charged Amethyst$() except on arrows, which cost 5 $(l:items/amethyst)$(item)Shards$()."
+  "hexchanting.page.imbue_equipment.summary.0": "Imbues the supplied hexes into the $(l:items/amethyst)$(item)Amethyst$() equipment in my other hand, so that they will be cast whenever the item is used. Costs 9 $(l:items/amethyst)$(item)Charged Amethyst$() except on arrows, which cost 5 $(l:items/amethyst)$(item)Shards$().",
+  "commands.hexchanting.import_equipment.expected": "Hold historical Hexchanting equipment with no native spell or pigment.",
+  "commands.hexchanting.import_equipment.unsupported": "The original equipment spell or pigment is missing or unsupported.",
+  "commands.hexchanting.import_equipment.done": "Imported the original equipment spell."
 }

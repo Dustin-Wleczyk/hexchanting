@@ -1,20 +1,20 @@
 package gay.thehivemind.hexchanting.casting
 
 import at.petrak.hexcasting.api.casting.eval.env.PackagedItemCastEnv
-import at.petrak.hexcasting.xplat.IXplatAbstractions
-import net.minecraft.item.ItemStack
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.util.Hand
+import at.petrak.hexcasting.api.HexAPI
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
 
-class PackagedToolCastEnv(caster: ServerPlayerEntity?, castingHand: Hand?, val tool: ItemStack) :
+class PackagedToolCastEnv(caster: ServerPlayer?, castingHand: InteractionHand?, val tool: ItemStack) :
     PackagedItemCastEnv(caster, castingHand) {
 
     override fun extractMediaEnvironment(cost: Long, simulate: Boolean): Long {
         if (this.caster.isCreative) return 0
 
-        val casterHexHolder = IXplatAbstractions.INSTANCE.findHexHolder(tool) ?: return cost
+        val casterHexHolder = HexAPI.instance().findHexHolder(tool) ?: return cost
         val canCastFromInv = casterHexHolder.canDrawMediaFromInventory()
-        val casterMediaHolder = IXplatAbstractions.INSTANCE.findMediaHolder(tool)
+        val casterMediaHolder = HexAPI.instance().findMediaHolder(tool)
         var costLeft = cost
 
         // Calling extractMediaFromInventory twice may allow Oneironaut's BottomlessMediaItem to be drawn from

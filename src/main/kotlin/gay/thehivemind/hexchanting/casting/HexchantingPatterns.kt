@@ -1,29 +1,10 @@
 package gay.thehivemind.hexchanting.casting
-
+import at.petrak.hexcasting.api.HexRegistries
 import at.petrak.hexcasting.api.casting.ActionRegistryEntry
-import at.petrak.hexcasting.api.casting.castables.Action
-import at.petrak.hexcasting.api.casting.math.HexDir
-import at.petrak.hexcasting.api.casting.math.HexPattern
-import at.petrak.hexcasting.common.lib.hex.HexActions
-import gay.thehivemind.hexchanting.Hexchanting.MOD_ID
+import at.petrak.hexcasting.api.casting.math.*
 import gay.thehivemind.hexchanting.casting.spells.OpImbueEquipment
-import net.minecraft.registry.Registry
-import net.minecraft.util.Identifier
-
+import net.neoforged.bus.api.IEventBus
+import net.neoforged.neoforge.registries.DeferredRegister
 object HexchantingPatterns {
-    @JvmStatic
-    fun init() {
-        register("imbue_equipment", "dqaqdqaqdqaeadawadadawadadawa", HexDir.WEST, OpImbueEquipment())
-
-    }
-
-    private fun register(name: String, signature: String, startDir: HexDir, action: Action) {
-        Registry.register(
-            HexActions.REGISTRY,
-            Identifier.of(MOD_ID, name),
-            ActionRegistryEntry(HexPattern.fromAngles(signature, startDir), action)
-        )
-    }
-
-
+ fun init(bus:IEventBus){ val r=DeferredRegister.create(HexRegistries.ACTION,"hexchanting");r.register("imbue_equipment",java.util.function.Supplier { ActionRegistryEntry(HexPattern.fromAngleString("dqaqdqaqdqaeadawadadawadadawa",HexDir.WEST),OpImbueEquipment()) });r.register(bus) }
 }

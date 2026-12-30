@@ -1,12 +1,12 @@
 package gay.thehivemind.hexchanting.casting
 
 import at.petrak.hexcasting.api.casting.eval.MishapEnvironment
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.math.Vec3d
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.phys.Vec3
 
 // TODO: Some mishaps could be applied to living entities
-class DummyMishapEnvironment(world: ServerWorld?) : MishapEnvironment(world, null) {
-    override fun yeetHeldItemsTowards(targetPos: Vec3d?) {
+class DummyMishapEnvironment(world: ServerLevel?) : MishapEnvironment(world, null) {
+    override fun yeetHeldItemsTowards(targetPos: Vec3?) {
     }
 
     override fun dropHeldItems() {
@@ -20,6 +20,8 @@ class DummyMishapEnvironment(world: ServerWorld?) : MishapEnvironment(world, nul
 
     override fun removeXp(amount: Int) {
     }
+
+    override fun nauseate(ticks:Int) {}
 
     override fun blind(ticks: Int) {
     }

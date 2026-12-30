@@ -4,46 +4,46 @@ import at.petrak.hexcasting.api.casting.iota.DoubleIota
 import at.petrak.hexcasting.api.casting.iota.EntityIota
 import at.petrak.hexcasting.api.casting.iota.NullIota
 import gay.thehivemind.hexchanting.items.HexHolderEquipment
-import net.minecraft.entity.Entity
-import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.damage.DamageSource
-import net.minecraft.entity.player.PlayerEntity
-import net.minecraft.item.ItemStack
-import net.minecraft.server.network.ServerPlayerEntity
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.damagesource.DamageSource
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerPlayer
 
 interface HexArmour : HexHolderEquipment {
     fun castOnHit(itemStack: ItemStack, damageSource: DamageSource, amount: Float, target: Entity) {
-        if (target.world.isClient) return
-        val player = target as? ServerPlayerEntity ?: return
+        if (target.level().isClientSide) return
+        val player = target as? ServerPlayer ?: return
         scaffoldCasting(
-            itemStack, player.serverWorld, player, listOf(
-            damageSource.attacker?.let { EntityIota(it) } ?: NullIota(),
-            damageSource.source?.let { EntityIota(it) } ?: NullIota(),
+            itemStack, player.level(), player, listOf(
+            damageSource.entity?.let { EntityIota(it) } ?: NullIota(),
+            damageSource.directEntity?.let { EntityIota(it) } ?: NullIota(),
             DoubleIota(amount.toDouble())
         ))
     }
 
-    fun castOnFall(itemStack: ItemStack, distance: Double, target: PlayerEntity) {
-        if (target.world.isClient) return
-        val player = target as? ServerPlayerEntity ?: return
+    fun castOnFall(itemStack: ItemStack, distance: Double, target: Player) {
+        if (target.level().isClientSide) return
+        val player = target as? ServerPlayer ?: return
         scaffoldCasting(
-            itemStack, player.serverWorld, player, listOf(DoubleIota(distance))
+            itemStack, player.level(), player, listOf(DoubleIota(distance))
         )
     }
 
-    fun castOnDeath(itemStack: ItemStack, damageSource: DamageSource, target: PlayerEntity) {
-        if (target.world.isClient) return
-        val player = target as? ServerPlayerEntity ?: return
+    fun castOnDeath(itemStack: ItemStack, damageSource: DamageSource, target: Player) {
+        if (target.level().isClientSide) return
+        val player = target as? ServerPlayer ?: return
         scaffoldCasting(
-            itemStack, player.serverWorld, player, listOf(
-                damageSource.attacker?.let { EntityIota(it) } ?: NullIota(),
-                damageSource.source?.let { EntityIota(it) } ?: NullIota(),
+            itemStack, player.level(), player, listOf(
+                damageSource.entity?.let { EntityIota(it) } ?: NullIota(),
+                damageSource.directEntity?.let { EntityIota(it) } ?: NullIota(),
             )
         )
     }
 
-    fun castOnAggro(itemStack: ItemStack, mob: LivingEntity, player: ServerPlayerEntity) {
-        if (player.world.isClient) return
-        scaffoldCasting(itemStack, player.serverWorld, player, listOf(EntityIota(mob)))
+    fun castOnAggro(itemStack: ItemStack, mob: LivingEntity, player: ServerPlayer) {
+        if (player.level().isClientSide) return
+        scaffoldCasting(itemStack, player.level(), player, listOf(EntityIota(mob)))
     }
 }

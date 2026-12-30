@@ -6,13 +6,13 @@ import at.petrak.hexcasting.api.casting.eval.vm.CastingVM
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.misc.MediaConstants
 import gay.thehivemind.hexchanting.casting.PackagedToolCastEnv
-import net.minecraft.entity.EquipmentSlot
-import net.minecraft.item.ItemStack
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.stat.Stats
-import net.minecraft.util.Hand
-import net.minecraft.util.math.Vec3d
+import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.item.ItemStack
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.stats.Stats
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.phys.Vec3
 import kotlin.math.absoluteValue
 import kotlin.math.max
 import kotlin.math.sign
@@ -45,7 +45,7 @@ interface HexHolderEquipment : HexImbuedItem {
      * Get the current media this item holds
      */
     override fun getMedia(stack: ItemStack): Long {
-        val remainingDurability = max(0, stack.maxDamage - stack.damage)
+        val remainingDurability = max(0, stack.maxDamage - stack.damageValue)
         return damageToMedia(remainingDurability)
     }
 
@@ -68,10 +68,10 @@ interface HexHolderEquipment : HexImbuedItem {
 
         // Clamp >= 0 so the item can't go past max durability
         // Clamp <= maxDamage so the item can't go into negative durability
-        stack.damage = damage.toInt().coerceIn(0, stack.maxDamage)
+        stack.damageValue = damage.toInt().coerceIn(0, stack.maxDamage)
 
-        if (stack.damage >= stack.maxDamage) {
-            stack.decrement(1)
+        if (stack.damageValue >= stack.maxDamage) {
+            stack.shrink(1)
         }
     }
 
@@ -93,53 +93,53 @@ interface HexHolderEquipment : HexImbuedItem {
     }
 
     fun scaffoldCasting(
-        itemStack: ItemStack, world: ServerWorld, player: ServerPlayerEntity, stack: List<Iota>
+        itemStack: ItemStack, world: ServerLevel, player: ServerPlayer, stack: List<Iota>
     ) {
         val instructions = getHex(itemStack, world) ?: return
         // You can't mine or attack with the tool in your offhand so this should be safe
         // TODO: but not for armour. investigate
-        val context = PackagedToolCastEnv(player, Hand.MAIN_HAND, itemStack)
+        val context = PackagedToolCastEnv(player, InteractionHand.MAIN_HAND, itemStack)
 
         // We have to use copy to create a casting image with a given stack because the constructor is private
-        val castingImage = CastingImage().copy(stack = stack)
+        val castingImage = CastingImage().copy(stack = at.petrak.hexcasting.api.utils.TreeList.from(stack))
 
         val vm = CastingVM(castingImage, context)
         val clientView = vm.queueExecuteAndWrapIotas(instructions, world)
 
         // We'll probably want to do something more subtle in future but this will work for now
         if (clientView.resolutionType.success) {
-            ParticleSpray(player.pos, Vec3d(0.0, 1.5, 0.0), 0.4, Math.PI / 3, 30).sprayParticles(
+            ParticleSpray(player.position(), Vec3(0.0, 1.5, 0.0), 0.4, Math.PI / 3, 30).sprayParticles(
                 world,
                 context.getPigment()
             )
         }
 
         // Notify client about item breaking
-        if (itemStack.damage >= itemStack.maxDamage) {
-            player.incrementStat(Stats.BROKEN.getOrCreateStat(itemStack.item))
+        if (itemStack.damageValue >= itemStack.maxDamage) {
+            player.awardStat(Stats.ITEM_BROKEN.get(itemStack.item))
             // Send message to client
             // Its simple but it works
             when (itemStack) {
-                player.getEquippedStack(EquipmentSlot.HEAD) ->
-                    return player.sendEquipmentBreakStatus(EquipmentSlot.HEAD)
+                player.getItemBySlot(EquipmentSlot.HEAD) ->
+                    return player.onEquippedItemBroken(itemStack,EquipmentSlot.HEAD)
 
-                player.getEquippedStack(EquipmentSlot.CHEST) ->
-                    return player.sendEquipmentBreakStatus(EquipmentSlot.CHEST)
+                player.getItemBySlot(EquipmentSlot.CHEST) ->
+                    return player.onEquippedItemBroken(itemStack,EquipmentSlot.CHEST)
 
-                player.getEquippedStack(EquipmentSlot.LEGS) ->
-                    return player.sendEquipmentBreakStatus(EquipmentSlot.LEGS)
+                player.getItemBySlot(EquipmentSlot.LEGS) ->
+                    return player.onEquippedItemBroken(itemStack,EquipmentSlot.LEGS)
 
-                player.getEquippedStack(EquipmentSlot.FEET) ->
-                    return player.sendEquipmentBreakStatus(EquipmentSlot.FEET)
+                player.getItemBySlot(EquipmentSlot.FEET) ->
+                    return player.onEquippedItemBroken(itemStack,EquipmentSlot.FEET)
 
-                player.getEquippedStack(EquipmentSlot.MAINHAND) ->
-                    return player.sendEquipmentBreakStatus(EquipmentSlot.MAINHAND)
+                player.getItemBySlot(EquipmentSlot.MAINHAND) ->
+                    return player.onEquippedItemBroken(itemStack,EquipmentSlot.MAINHAND)
 
-                player.getEquippedStack(EquipmentSlot.OFFHAND) ->
-                    return player.sendEquipmentBreakStatus(EquipmentSlot.OFFHAND)
+                player.getItemBySlot(EquipmentSlot.OFFHAND) ->
+                    return player.onEquippedItemBroken(itemStack,EquipmentSlot.OFFHAND)
 
                 else ->
-                    return player.sendEquipmentBreakStatus(EquipmentSlot.MAINHAND)
+                    return player.onEquippedItemBroken(itemStack,EquipmentSlot.MAINHAND)
             }
         }
     }
